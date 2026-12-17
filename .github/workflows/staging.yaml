@@ -33,8 +33,8 @@ jobs:
       deployments: write
     uses: navikt/tms-deploy/.github/workflows/staging-v1.yaml@main
     with:
-      app-name: personopplysninger
-      staging-app: personopplysninger-staging
+      app-name: tms-personopplysninger-frontend
+      staging-app: tms-personopplysninger-frontend-staging
       staging-url: https://min-side-staging.ansatt.dev.nav.no/person/personopplysninger
       display-name: Personopplysninger
     secrets:

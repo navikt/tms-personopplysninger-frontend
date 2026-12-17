@@ -16,6 +16,6 @@ jobs:
   ci:
     uses: navikt/tms-deploy/.github/workflows/astro-deploy-v1.yaml@main
     with:
-      app-name: "personopplysninger"
+      app-name: "tms-personopplysninger-frontend"
       clusters: '["dev-gcp"]'
     secrets: inherit

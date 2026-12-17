@@ -2,7 +2,7 @@
 apiVersion: "nais.io/v1alpha1"
 kind: "Application"
 metadata:
-  name: personopplysninger-staging
+  name: tms-personopplysninger-frontend-staging
   namespace: min-side
   labels:
     team: min-side

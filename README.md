@@ -31,7 +31,7 @@ direkte med innloggingscookie ved oppslag og endringer.
 flowchart LR
     bruker["Bruker"] --> nettleser["Nettleser med React-skjemaer"]
 
-    subgraph app["personopplysninger"]
+    subgraph app["tms-personopplysninger-frontend"]
         sidevogn["ID-porten-sidevogn"]
         astro["Astro-server"]
         sidevogn -->|"Brukertoken"| astro
