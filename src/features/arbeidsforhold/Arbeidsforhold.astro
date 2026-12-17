@@ -1,0 +1,22 @@
+---
+import { ARBEIDSFORHOLD_URL } from "astro:env/server";
+import { ExternalLinkIcon } from "@navikt/aksel-icons";
+import { BodyLong, Link } from "@navikt/ds-react";
+import arbeidsforholdIkon from "@src/shared/assets/img/Arbeidsforhold.svg";
+import Box from "@src/shared/box/Box.astro";
+import type { Language } from "@src/shared/language/language";
+import { text } from "./arbeidsforholdText";
+
+interface Props {
+    language: Language;
+}
+
+const { language } = Astro.props;
+---
+
+<Box language={language} id="arbeidsforhold" tittel={text.tittel[language]} ikon={arbeidsforholdIkon} ankerlenke>
+    <BodyLong>{text.beskrivelse[language]}</BodyLong>
+    <BodyLong>
+        <Link href={ARBEIDSFORHOLD_URL}><ExternalLinkIcon aria-hidden={true} />{text.lenke[language]}</Link>
+    </BodyLong>
+</Box>

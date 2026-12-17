@@ -1,0 +1,40 @@
+---
+import { ChevronLeftIcon } from "@navikt/aksel-icons";
+import { Box, Heading } from "@navikt/ds-react";
+import Icon from "@src/shared/icon/Icon";
+import type { Language } from "@src/shared/language/language";
+import { text } from "@src/shared/language/text";
+import { basePath } from "@src/shared/utils/constants";
+import styles from "./PageContainer.module.css";
+import tilbakeStyles from "./Tilbake.module.css";
+
+interface Props {
+    language: Language;
+    tittel: string;
+    ikon: ImageMetadata;
+    tilbakeTil: string;
+}
+
+const { language, tittel, ikon, tilbakeTil } = Astro.props;
+---
+
+<div class={styles.container}>
+    <div class={styles.icon}>
+        <Icon backgroundImage={ikon.src} backgroundColor="#99C1E9" />
+    </div>
+    <div class={styles.row}>
+        <div class={styles.back}>
+            <a href={`${basePath}/${language}${tilbakeTil}`} class={tilbakeStyles.link}>
+                <ChevronLeftIcon className={tilbakeStyles.icon} aria-hidden={true} />
+                {text.tilbake[language]}
+            </a>
+        </div>
+        <div class={styles.heading}>
+            <Heading size="medium" level="2">{tittel}</Heading>
+        </div>
+        <div class={styles.filler}></div>
+    </div>
+    <Box background="surface-default" className={styles.content}>
+        <slot />
+    </Box>
+</div>

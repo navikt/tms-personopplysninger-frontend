@@ -1,0 +1,158 @@
+# CSS-konvensjoner — personopplysninger
+
+Prosjektet bruker **CSS Modules** per komponent/seksjon.
+Dette dokumentet definerer reglene for stilarkitekturen.
+
+## Arkitekturoversikt
+
+```
+src/
+├── shared/
+│   ├── styles/
+│   │   ├── global.css        ← Eksplisitt global stilgrense (se regler nedenfor)
+│   │   ├── tokens.css        ← Prosjektspesifikke CSS custom properties
+│   │   └── CONVENTIONS.md    ← Dette dokumentet
+│   └── box/
+│       ├── Box.astro
+│       └── Box.module.css    ← Referanseimplementasjon (delt komponent)
+└── features/
+    └── header/
+        ├── Header.astro
+        └── Header.module.css ← Referanseimplementasjon (sideseksjon)
+```
+
+## 1. Filnavn og plassering
+
+| Type                    | Filnavn              | Plassering                               |
+|-------------------------|----------------------|------------------------------------------|
+| Komponent-stil          | `Foo.module.css`     | Samme mappe som `Foo.tsx`                |
+| Delt layout/hooks       | `shared.module.css`  | `src/shared/styles/` eller komponentmappe|
+| Global (unntakstilfelle)| `global.css`         | `src/shared/styles/global.css` — ingen andre   |
+| Prosjekt-tokens         | `tokens.css`         | `src/shared/styles/tokens.css` — ingen andre   |
+
+## 2. Selektorsyntaks i `*.module.css`
+
+### camelCase-klasser
+
+```css
+/* ✅ Riktig */
+.spinnerWrapper { … }
+.headerSeksjon  { … }
+
+/* ❌ Unngå */
+.spinner-wrapper { … }
+.header__seksjon { … }
+```
+
+### Betingede klasser — bruk `clsx` eller `classnames`
+
+```tsx
+import classNames from "classnames";
+import styles from "./Foo.module.css";
+
+<div className={classNames(styles.base, isActive && styles.active)} />
+```
+
+### Delte moduler
+
+Dersom to komponenter trenger identisk styling, ekstrahér til en **delt modul**:
+
+```tsx
+import shared from "@src/shared/styles/underseksjon.module.css";
+// …
+<div className={shared.header}>…</div>
+```
+
+Ikke kopier regler mellom moduler.
+
+## 3. `:global(…)` — regler for bruk
+
+`:global()` er tillatt **kun** for:
+
+1. **Tredjeparts-/vendor-klassenavn** som du ikke kontrollerer (f.eks. Aksel-internals `navds-*`)
+2. **Temabytte** basert på data-attributter satt utenfra (`[data-theme="dark"] .foo`)
+
+```css
+/* ✅ Riktig — overstyrer Aksel-intern stil */
+.header :global(.navds-guide-panel__content) {
+  border: none;
+}
+
+/* ✅ Riktig — respons på ekstern data-attributt */
+:global([data-theme="dark"]) .card {
+  background: var(--a-surface-subtle);
+}
+
+/* ❌ Feil — bruk heller en vanlig lokal klasse */
+:global(.minEgenKlasse) { … }
+```
+
+## 4. Breakpoints
+
+CSS custom properties kan **ikke** brukes direkte i `@media`-regler.
+Bruk de bokstavelige piksel-verdiene, 959px for desktop og 420px for mobil:
+
+```css
+@media (min-width: 959px) {
+  .modal { max-width: 700px; }
+}
+
+@media (max-width: 420px) {
+  .panel { flex-direction: column; }
+}
+```
+
+## 5. Tokens og farger
+
+Bruk Aksel 7 `--a-*`-variabler for nye stiler. Behold eksisterende rå farger når
+en token-erstatning ville gi en visuell endring; slike fargebytter tas i en egen
+migrering.
+
+```css
+/* ✅ */
+color: var(--a-text-default);
+border: 1px solid var(--a-border-default);
+background: var(--a-bg-subtle);
+
+/* ❌ */
+color: #262626;
+border: 1px solid #c6c2bf;
+```
+
+Prosjektspesifikke tokens (layout) er definert i `src/shared/styles/tokens.css`.
+
+## 6. Hva er tillatt i `src/shared/styles/global.css`
+
+| Kategori                              | Eksempel                                     | Tillatt |
+|---------------------------------------|----------------------------------------------|---------|
+| Dokumentnivå                          | `html`, `body`                               | ✅      |
+| Strukturelle hooks i `Layout.astro`   | `.pagewrapper`, `.app`                       | ✅      |
+| App-skjelettklasser i sidene (`src/pages/`) | `.pagecontent`, `.wrapper`               | ✅ (midlertidig) |
+| Delte layout-hooks på tvers av sider  | `.underseksjon__*`                           | ✅ (midlertidig) |
+| Tredjeparts-/vendor-selektorer        | `.navds-*`                                   | ✅      |
+| Felles hjelpeklasser uten tilhørighet | `.capitalize`                                | ✅      |
+| Arvet font på skjemaelementer         | `input, button, select, textarea`            | ✅      |
+| Komponent-spesifikke stiler           | `.header__seksjon`, `.spinner-wrapper`       | ❌ — bruk CSS Module |
+| Overskriving av `--a-*`-tokens        | `--a-spacing-4: 20px`                        | ❌ aldri |
+
+## 7. Importrekkefølge i `Layout.astro`
+
+```astro
+---
+// 1. Aksel CSS (vendor)
+import "@navikt/ds-css";
+// 2. Eksplisitt global grense
+import "../styles/global.css";
+// 3. Prosjektspesifikke tokens
+import "../styles/tokens.css";
+// 4. Komponent-moduler importeres der komponentene brukes
+---
+```
+
+## 8. Tilgjengelighet (UU)
+
+CSS Modules påvirker ikke semantikken — kravene til universell utforming gjelder uendret:
+
+- Bruk Aksel-komponenter fremfor egne `<div>`-løsninger
+- Ikke fjern fokus-indikator (`outline: none`) uten erstatning
+- `className` i CSS Modules endrer ikke ARIA-roller eller heading-hierarki

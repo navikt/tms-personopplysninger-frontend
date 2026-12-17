@@ -1,0 +1,53 @@
+---
+import InstDetaljer from "@src/features/institusjonsopphold/detaljer/InstDetaljer.astro";
+import instStyles from "@src/features/institusjonsopphold/Inst.module.css";
+import { fetchInstitusjonsopphold } from "@src/features/institusjonsopphold/institusjonsoppholdFetch";
+import { text } from "@src/features/institusjonsopphold/instText";
+import Layout from "@src/layouts/Layout.astro";
+import INSTIkon from "@src/shared/assets/img/Institusjonsopphold.svg";
+import ErrorMessage from "@src/shared/error-message/ErrorMessage";
+import Kilde from "@src/shared/kilde/Kilde.astro";
+import type { Language } from "@src/shared/language/language";
+import PageContainer from "@src/shared/pagecontainer/PageContainer.astro";
+import type { InstInnslag } from "@src/shared/types/inst";
+import { loginUrlFor } from "@src/shared/utils/server/apiClient";
+import { UnauthorizedError } from "@src/shared/utils/server/errors";
+import { finnInstInnslag } from "@src/shared/utils/server/historikk";
+import { decodeRouteParam } from "@src/shared/utils/server/params";
+
+const language = Astro.currentLocale as Language;
+const id = decodeRouteParam(Astro.params.id);
+
+let innslag: InstInnslag | undefined;
+let isError = false;
+try {
+    innslag = finnInstInnslag(await fetchInstitusjonsopphold(Astro), id);
+    if (!innslag) {
+        Astro.response.status = 404;
+    }
+} catch (e: any) {
+    if (e instanceof UnauthorizedError) {
+        return Astro.redirect(loginUrlFor(Astro.url, import.meta.env.BASE_URL));
+    }
+    Astro.logger.error(`Henting av institusjonsopphold feilet. ${e.message}`);
+    isError = true;
+}
+---
+
+<Layout
+    title="Personopplysninger - www.nav.no"
+    brodsmuler={[{ sti: "/institusjonsopphold", tittel: text.tittel[language] }, { sti: `/institusjonsopphold/${encodeURIComponent(id ?? "")}`, tittel: text.detaljer[language] }]}
+>
+    <div class="pagecontent">
+        <div class="wrapper">
+            <PageContainer language={language} tittel={text.tittel[language]} ikon={INSTIkon} tilbakeTil="/institusjonsopphold">
+                {isError && <ErrorMessage />}
+                {innslag && <InstDetaljer language={language} innslag={innslag} />}
+                {!isError && !innslag && <div>{text.ingenData[language]}</div>}
+                <div class={instStyles.kilde}>
+                    <Kilde kilde={text.kilde[language]} forklaring={text.kildeForklaring[language]} />
+                </div>
+            </PageContainer>
+        </div>
+    </div>
+</Layout>

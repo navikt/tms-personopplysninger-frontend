@@ -1,0 +1,287 @@
+{
+    "personalia": {
+        "fornavn": "VINAYAGUM-MASK",
+        "etternavn": "AMIZIC",
+        "personident": {
+            "verdi": "10108000398",
+            "type": "FNR"
+        },
+        "kontonr": null,
+        "tlfnr": {
+            "telefonAlternativ": "40853158",
+            "landskodeAlternativ": "+47",
+            "telefonHoved": null,
+            "landskodeHoved": null
+        },
+        "utenlandskbank": {
+            "adresse1": "",
+            "adresse2": "",
+            "adresse3": "",
+            "bankkode": null,
+            "banknavn": "Dominion Bank",
+            "iban": null,
+            "kontonummer": "AE460090000000123456789",
+            "land": "Forente Arabiske Emirater",
+            "swiftkode": "EBILAEADXXX",
+            "valuta": "Amerikansk dollar"
+        },
+        "spraak": "Nynorsk",
+        "epostadr": null,
+        "personstatus": "Bosatt",
+        "statsborgerskap": ["NORGE", "SVERIGE"],
+        "foedested": "Oslo, NORGE",
+        "sivilstand": "Ugift",
+        "kjoenn": "Mann"
+    },
+    "adresser": {
+        "kontaktadresser": [
+            {
+                "gyldigTilOgMed": "2020-07-20T23:59:59",
+                "coAdressenavn": "V/ Aremark Jr",
+                "kilde": "pdl",
+                "adresse": {
+                    "postbokseier": "",
+                    "postboks": "Postboks 10 Sørstrand",
+                    "postnummer": "0194",
+                    "poststed": "OSLO",
+                    "type": "POSTBOKSADRESSE"
+                }
+            }
+        ],
+        "deltBosted": {
+            "coAdressenavn": "V/ Aremark Jr",
+            "adresse": {
+                "husnummer": "14",
+                "husbokstav": "B",
+                "bruksenhetsnummer": "H0301",
+                "adressenavn": "JØRGENSENVEIEN",
+                "kommune": "EVJE OG HORNNES",
+                "tilleggsnavn": null,
+                "postnummer": "0194",
+                "poststed": "OSLO",
+                "type": "VEGADRESSE"
+            }
+        },
+        "oppholdsadresser": [
+            {
+                "gyldigTilOgMed": "2020-07-20T23:59:59",
+                "coAdressenavn": "V/ Aremark Jr",
+                "kilde": "freg",
+                "adresse": {
+                    "husnummer": "14",
+                    "husbokstav": "B",
+                    "adressenavn": "JØRGENSENVEIEN",
+                    "tilleggsnavn": null,
+                    "postnummer": "0194",
+                    "poststed": "OSLO",
+                    "type": "VEGADRESSE"
+                }
+            }
+        ],
+        "bostedsadresse": {
+            "angittFlyttedato": "2020-07-14",
+            "gyldigFraOgMed": "2020-07-14T00:00",
+            "gyldigTilOgMed": "2020-07-20T23:59:59",
+            "coAdressenavn": "V/ Aremark Jr",
+            "kilde": "freg",
+            "adresse": {
+                "husnummer": "14",
+                "husbokstav": "B",
+                "bruksenhetsnummer": "H0301",
+                "adressenavn": "JØRGENSENVEIEN",
+                "kommune": "EVJE OG HORNNES",
+                "tilleggsnavn": null,
+                "postnummer": "0194",
+                "poststed": "OSLO",
+                "type": "VEGADRESSE"
+            }
+        }
+    },
+    "enhetKontaktInformasjon": {
+        "enhetNr": "0101",
+        "navn": "Nav Halden-Aremark",
+        "telefonnummer": "55553333",
+        "telefonnummerKommentar": null,
+        "epost": null,
+        "postadresse": {
+            "type": "postboksadresse",
+            "postnummer": "1751",
+            "poststed": "HALDEN",
+            "postboksnummer": "56",
+            "postboksanlegg": null
+        },
+        "besoeksadresse": {
+            "type": "stedsadresse",
+            "postnummer": "1771",
+            "poststed": "HALDEN",
+            "gatenavn": "Storgata",
+            "husnummer": "8",
+            "husbokstav": null,
+            "adresseTilleggsnavn": null
+        },
+        "spesielleOpplysninger": "Nav Halden - Aremark har digital drop-in og er tilgjengelig via Nav sitt telefonnummer. Vi har samtaler ved fremmøte der det er behov for det og samhandler med våre innbyggere på de arenaer som er hensiktsmessige.\n\nFor deg som har mulighet, fortsett å benytt deg av våre tjenester på www.nav.no, «Skriv til oss» på Ditt Nav eller dialogen i aktivitetsplan. Alle våre veiledere er tilgjengelige på digitale løsninger.\n\nDersom du er i en akutt situasjon, f.eks. uten bolig, mat eller livsviktige medisiner, send inn digital søknad og merk denne «Nødhjelp».  Kan du ikke søke digitalt, kontakt oss på telefon. Halden kommunes servicesenter kan i nødtilfeller låne deg telefon, dersom du ikke disponerer det.",
+        "brukerkontakt": {
+            "publikumsmottak": [
+                {
+                    "besoeksadresse": {
+                        "type": "stedsadresse",
+                        "postnummer": "1771",
+                        "poststed": "HALDEN",
+                        "gatenavn": "Storgata",
+                        "husnummer": "8",
+                        "husbokstav": null,
+                        "adresseTilleggsnavn": null
+                    },
+                    "aapningstider": [
+                        {
+                            "dag": "Mandag",
+                            "dato": null,
+                            "fra": null,
+                            "til": null,
+                            "kommentar": "Timeavtaler i tidsrommet 10.00 - 14.00",
+                            "stengt": true,
+                            "kunTimeavtale": false
+                        },
+                        {
+                            "dag": "Tirsdag",
+                            "dato": null,
+                            "fra": null,
+                            "til": null,
+                            "kommentar": "Timeavtaler i tidsrommet 10.00 - 14.00",
+                            "stengt": true,
+                            "kunTimeavtale": false
+                        },
+                        {
+                            "dag": "Onsdag",
+                            "dato": null,
+                            "fra": null,
+                            "til": null,
+                            "kommentar": "Timeavtaler i tidsrommet 10.00 - 14.00",
+                            "stengt": true,
+                            "kunTimeavtale": false
+                        },
+                        {
+                            "dag": "Torsdag",
+                            "dato": null,
+                            "fra": null,
+                            "til": null,
+                            "kommentar": "Timeavtaler i tidsrommet 10.00 - 14.00",
+                            "stengt": true,
+                            "kunTimeavtale": false
+                        },
+                        {
+                            "dag": "Fredag",
+                            "dato": null,
+                            "fra": null,
+                            "til": null,
+                            "kommentar": "Timeavtaler i tidsrommet 10.00 - 14.00",
+                            "stengt": true,
+                            "kunTimeavtale": false
+                        },
+                        {
+                            "dag": null,
+                            "dato": "2023-03-31",
+                            "fra": null,
+                            "til": null,
+                            "kommentar": "Steng fordi Bjørnar er i Granca",
+                            "stengt": true,
+                            "kunTimeavtale": false
+                        },
+                        {
+                            "dag": null,
+                            "dato": "2023-04-01",
+                            "fra": null,
+                            "til": null,
+                            "kommentar": "Kun åpent for timeavtaler",
+                            "stengt": false,
+                            "kunTimeavtale": true
+                        }
+                    ],
+                    "stedsbeskrivelse": "Halden",
+                    "adkomstbeskrivelse": null
+                },
+                {
+                    "besoeksadresse": {
+                        "type": "stedsadresse",
+                        "postnummer": "1798",
+                        "poststed": "AREMARK",
+                        "gatenavn": "Aremarkveien",
+                        "husnummer": "2276",
+                        "husbokstav": null,
+                        "adresseTilleggsnavn": null
+                    },
+                    "aapningstider": [
+                        {
+                            "dag": "Tirsdag",
+                            "dato": null,
+                            "fra": null,
+                            "til": null,
+                            "kommentar": "Timeavtaler i tidsrommet 09.00 - 15.00.",
+                            "stengt": true,
+                            "kunTimeavtale": false
+                        },
+                        {
+                            "dag": "Torsdag",
+                            "dato": null,
+                            "fra": null,
+                            "til": null,
+                            "kommentar": null,
+                            "stengt": true,
+                            "kunTimeavtale": false
+                        },
+                        {
+                            "dag": "Mandag",
+                            "dato": null,
+                            "fra": null,
+                            "til": null,
+                            "kommentar": "Timeavtaler i tidsrommet 09.00 - 15.00.",
+                            "stengt": true,
+                            "kunTimeavtale": false
+                        },
+                        {
+                            "dag": "Onsdag",
+                            "dato": null,
+                            "fra": null,
+                            "til": null,
+                            "kommentar": "Timeavtaler i tidsrommet 09.00 - 15.00.",
+                            "stengt": true,
+                            "kunTimeavtale": false
+                        },
+                        {
+                            "dag": "Fredag",
+                            "dato": null,
+                            "fra": null,
+                            "til": null,
+                            "kommentar": "Timeavtaler i tidsrommet 09.00 - 15.00.",
+                            "stengt": true,
+                            "kunTimeavtale": false
+                        }
+                    ],
+                    "stedsbeskrivelse": "Aremark",
+                    "adkomstbeskrivelse": null
+                }
+            ],
+            "publikumskanaler": [],
+            "brukertjenesteTilbud": {
+                "tjenester": [
+                    {
+                        "type": "FLYKTNINGTJENESTE"
+                    },
+                    {
+                        "type": "KOMMUNAL_BOLIG"
+                    },
+                    {
+                        "type": "PRIVATOKONOMI_FORVALTNING"
+                    }
+                ],
+                "ytterligereInformasjon": "Gjeldsrådgivning"
+            },
+            "sosialhjelp": {
+                "digitaleSoeknader": [],
+                "papirsoeknadInformasjon": "Papirsøknader kan leveres i postkassen/innkastet ved inngangsdøra til Nav ."
+            },
+            "informasjonUtbetalinger": null,
+            "skriftspraak": "NB"
+        }
+    }
+}

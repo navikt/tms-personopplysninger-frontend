@@ -1,0 +1,10 @@
+.anchorLink {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.icon {
+    width: 1.5rem;
+    height: 1.5rem;
+}

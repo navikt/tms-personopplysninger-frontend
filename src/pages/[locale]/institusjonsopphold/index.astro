@@ -1,0 +1,38 @@
+---
+import InstHistorikk from "@src/features/institusjonsopphold/historikk/InstHistorikk.astro";
+import { fetchInstitusjonsopphold } from "@src/features/institusjonsopphold/institusjonsoppholdFetch";
+import { text } from "@src/features/institusjonsopphold/instText";
+import Layout from "@src/layouts/Layout.astro";
+import INSTIkon from "@src/shared/assets/img/Institusjonsopphold.svg";
+import ErrorMessage from "@src/shared/error-message/ErrorMessage";
+import type { Language } from "@src/shared/language/language";
+import PageContainer from "@src/shared/pagecontainer/PageContainer.astro";
+import type { InstInfo } from "@src/shared/types/inst";
+import { loginUrlFor } from "@src/shared/utils/server/apiClient";
+import { UnauthorizedError } from "@src/shared/utils/server/errors";
+
+const language = Astro.currentLocale as Language;
+
+let instInfo: InstInfo | undefined;
+let isError = false;
+try {
+    instInfo = await fetchInstitusjonsopphold(Astro);
+} catch (e: any) {
+    if (e instanceof UnauthorizedError) {
+        return Astro.redirect(loginUrlFor(Astro.url, import.meta.env.BASE_URL));
+    }
+    Astro.logger.error(`Henting av institusjonsopphold feilet. ${e.message}`);
+    isError = true;
+}
+---
+
+<Layout title="Personopplysninger - www.nav.no" brodsmuler={[{ sti: "/institusjonsopphold", tittel: text.tittel[language] }]}>
+    <div class="pagecontent">
+        <div class="wrapper">
+            <PageContainer language={language} tittel={text.tittel[language]} ikon={INSTIkon} tilbakeTil="/#flere-opplysninger">
+                {isError && <ErrorMessage />}
+                {instInfo && <InstHistorikk language={language} instInfo={instInfo} />}
+            </PageContainer>
+        </div>
+    </div>
+</Layout>

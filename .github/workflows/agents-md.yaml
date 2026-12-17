@@ -1,0 +1,8 @@
+name: AGENTS.md
+on:
+  pull_request:
+  merge_group:
+    types: [checks_requested]
+jobs:
+  agents-md:
+    uses: navikt/tms-copilot/.github/workflows/agents-md-check.yml@main

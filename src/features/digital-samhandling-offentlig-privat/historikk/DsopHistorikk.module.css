@@ -1,0 +1,25 @@
+.aarKnapp {
+    cursor: pointer;
+    list-style: none;
+}
+
+.aarKnapp::-webkit-details-marker {
+    display: none;
+}
+
+.ekspander {
+    align-items: center;
+    color: var(--a-text-action);
+}
+
+.opp {
+    display: none;
+}
+
+.aar[open] .opp {
+    display: inline;
+}
+
+.aar[open] .ned {
+    display: none;
+}

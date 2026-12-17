@@ -1,0 +1,41 @@
+---
+import "@navikt/nav-office-reception-info/dist/style.css";
+import { BodyShort, Label, Link } from "@navikt/ds-react";
+import styles from "@src/features/ditt-nav-kontor/DittNavKontor.module.css";
+import dittNavKontorIkon from "@src/shared/assets/img/DittNavKontor.svg";
+import Box from "@src/shared/box/Box.astro";
+import Kilde from "@src/shared/kilde/Kilde.astro";
+import type { Language } from "@src/shared/language/language";
+import ListElement from "@src/shared/listelement/ListElement.astro";
+import type { EnhetKontaktInfo } from "@src/shared/types/enhetKontaktInfo";
+import { text } from "./dittNavKontorText";
+
+interface Props {
+    language: Language;
+    enhetKontaktInformasjon: EnhetKontaktInfo;
+}
+
+const { language, enhetKontaktInformasjon } = Astro.props;
+const { navn, brukerkontakt } = enhetKontaktInformasjon;
+---
+
+{
+    navn && brukerkontakt.publikumsmottak && (
+        <Box language={language} id="ditt-nav-kontor" tittel={text.tittel[language]} ikon={dittNavKontorIkon} ankerlenke>
+            <Fragment slot="beskrivelse">{text.beskrivelse[language]}</Fragment>
+            <div class={styles.ingress}>
+                <BodyShort>
+                    {text.ingress[language]}
+                    <Label as="span">{navn}</Label>
+                </BodyShort>
+            </div>
+            <slot name="mottak" />
+            <dl class:list={[styles.footer, "list"]}>
+                <ListElement language={language} tittel={text.kontaktOverskrift[language]}>
+                    <Link href={text.kontaktOssUrl[language]}>{text.kontaktLenke[language]}</Link>
+                </ListElement>
+            </dl>
+            <Kilde kilde={text.kildeNav[language]} />
+        </Box>
+    )
+}

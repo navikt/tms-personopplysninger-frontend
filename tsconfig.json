@@ -1,0 +1,13 @@
+{
+    "extends": "astro/tsconfigs/strict",
+    "compilerOptions": {
+        "verbatimModuleSyntax": false,
+        "jsx": "react-jsx",
+        "jsxImportSource": "react",
+        "paths": {
+            "@src/*": ["./src/*"]
+        },
+        "types": ["vitest/globals", "@testing-library/jest-dom"]
+    },
+    "include": [".astro/types.d.ts", "src", "test/unittest", "./vitest.config.ts"]
+}

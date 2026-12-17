@@ -1,0 +1,111 @@
+---
+import { LOGIN_URL } from "astro:env/server";
+import { Heading } from "@navikt/ds-react";
+import Adresser from "@src/features/adresser/Adresser.astro";
+import AndreAdresserIsland from "@src/features/adresser/andre-adresser/AndreAdresserIsland";
+import Arbeidsforhold from "@src/features/arbeidsforhold/Arbeidsforhold.astro";
+import DittNavKontor from "@src/features/ditt-nav-kontor/DittNavKontor.astro";
+import DittNavKontorIsland from "@src/features/ditt-nav-kontor/DittNavKontorIsland";
+import Header from "@src/features/header/Header.astro";
+import { text } from "@src/features/header/headerText";
+import KontaktInfo from "@src/features/kontaktinfo/KontaktInfo.astro";
+import TelefonnummerIsland from "@src/features/kontaktinfo/telefonnummer/TelefonnummerIsland";
+import Lenker from "@src/features/lenker/Lenker.astro";
+import MerInformasjon from "@src/features/mer-informasjon/MerInformasjon.astro";
+import Personalia from "@src/features/personalia/Personalia.astro";
+import { fetchPersonalia } from "@src/features/personalia/personaliaFetch";
+import { text as personaliaText } from "@src/features/personalia/personaliaText";
+import Utbetalinger from "@src/features/utbetalinger/Utbetalinger.astro";
+import Layout from "@src/layouts/Layout.astro";
+import personaliaIkon from "@src/shared/assets/img/Personalia.svg";
+import Box from "@src/shared/box/Box.astro";
+import ErrorMessage from "@src/shared/error-message/ErrorMessage";
+import type { Language } from "@src/shared/language/language";
+import type { PersonInfo } from "@src/shared/types/personInfo";
+import { loginUrlFor } from "@src/shared/utils/server/apiClient";
+import { getApiUrl, getAppUrl } from "@src/shared/utils/server/environment";
+import { UnauthorizedError } from "@src/shared/utils/server/errors";
+
+const language = (Astro.currentLocale ?? "nb") as Language;
+
+let personInfo: PersonInfo | undefined;
+let isError = false;
+try {
+    personInfo = await fetchPersonalia(Astro);
+} catch (e: any) {
+    if (e instanceof UnauthorizedError) {
+        return Astro.redirect(loginUrlFor(Astro.url, import.meta.env.BASE_URL));
+    }
+    Astro.logger.error(`Henting av personalia feilet. ${e.message}`);
+    isError = true;
+}
+
+const personalia = personInfo?.personalia;
+const adresser = personInfo?.adresser;
+const enhetKontaktInformasjon = personInfo?.enhetKontaktInformasjon;
+
+const apiUrl = getApiUrl(Astro.url);
+const appUrl = getAppUrl(Astro.url);
+
+const kontaktadressePdl = adresser?.kontaktadresser.find((adr) => adr.kilde === "pdl");
+const oppholdsadressePdl = adresser?.oppholdsadresser?.find((adr) => adr.kilde === "pdl");
+const harAndre = !!(kontaktadressePdl ?? oppholdsadressePdl);
+const andreAdresser = {
+    kontaktadresser: kontaktadressePdl ? [kontaktadressePdl] : [],
+    ...(oppholdsadressePdl && { oppholdsadresser: [oppholdsadressePdl] }),
+};
+---
+
+<Layout title="Personopplysninger - www.nav.no">
+    <div class="pagecontent">
+        <div class="wrapper">
+            <Heading size="xlarge" level="1" spacing align="center">{text.tittel[language]}</Heading>
+            <Header language={language} fornavn={personalia?.fornavn} etternavn={personalia?.etternavn} />
+            {isError && (
+                <Box language={language} id="personalia" tittel={personaliaText.tittel[language]} ikon={personaliaIkon}>
+                    <Fragment slot="beskrivelse">{personaliaText.beskrivelse[language]}</Fragment>
+                    <ErrorMessage />
+                </Box>
+            )}
+            {personalia && <Personalia language={language} personalia={personalia} />}
+            {personalia && (
+                <KontaktInfo language={language} tlfnr={personalia.tlfnr}>
+                    <TelefonnummerIsland
+                        slot="telefon"
+                        language={language}
+                        tlfnr={personalia.tlfnr}
+                        medOverskrift={true}
+                        apiUrl={apiUrl}
+                        appUrl={appUrl}
+                        loginUrl={LOGIN_URL}
+                        client:visible
+                    />
+                </KontaktInfo>
+            )}
+            {adresser && (
+                <Adresser language={language} adresser={adresser}>
+                    {harAndre && (
+                        <AndreAdresserIsland
+                            slot="andre"
+                            language={language}
+                            adresser={andreAdresser}
+                            apiUrl={apiUrl}
+                            appUrl={appUrl}
+                            loginUrl={LOGIN_URL}
+                            client:visible
+                        />
+                    )}
+                </Adresser>
+            )}
+            {personalia && <Utbetalinger language={language} kontonr={personalia.kontonr} utenlandskbank={personalia.utenlandskbank} />}
+            {adresser && enhetKontaktInformasjon && (
+                <DittNavKontor language={language} enhetKontaktInformasjon={enhetKontaktInformasjon}>
+                    <DittNavKontorIsland slot="mottak" language={language} publikumsmottak={enhetKontaktInformasjon.brukerkontakt.publikumsmottak ?? []} client:visible />
+                </DittNavKontor>
+            )}
+            <Arbeidsforhold language={language} />
+            <Lenker language={language} />
+            <MerInformasjon language={language} />
+        </div>
+    </div>
+</Layout>

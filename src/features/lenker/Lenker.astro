@@ -1,0 +1,59 @@
+---
+import { ARBEIDSFORHOLD_URL, DINE_SAKER_URL, PDL_URL, SKJERMING_URL, SYKEFRAVAER_URL, UTBETALINGSOVERSIKT_URL } from "astro:env/server";
+import { BodyLong, Box, Heading } from "@navikt/ds-react";
+import styles from "@src/features/lenker/Lenker.module.css";
+import AnchorLink from "@src/shared/anchorlink/AnchorLink.astro";
+import ArbeidsforholdIkon from "@src/shared/assets/img/ArbeidsforholdLenke.svg";
+import CVogJobbprofil from "@src/shared/assets/img/CVogJobbprofil.svg";
+import DineSaker from "@src/shared/assets/img/DineSaker.svg";
+import DSOPIkon from "@src/shared/assets/img/DSOP.svg";
+import FullmaktIkon from "@src/shared/assets/img/Fullmakt.svg";
+import INSTIkon from "@src/shared/assets/img/Institusjonsopphold.svg";
+import Jobbsok from "@src/shared/assets/img/LedigeStillinger.svg";
+import MEDLIkon from "@src/shared/assets/img/MEDL.svg";
+import Pensjon from "@src/shared/assets/img/Pensjon.svg";
+import SkjermingIkon from "@src/shared/assets/img/Skjerming.svg";
+import Sykefravaer from "@src/shared/assets/img/Sykepenger.svg";
+import Utbetalinger from "@src/shared/assets/img/Utbetalinger.svg";
+import type { Language } from "@src/shared/language/language";
+import sharedStyles from "@src/shared/styles/shared.module.css";
+import { basePath } from "@src/shared/utils/constants";
+import LinkBox from "./LinkBox.astro";
+import { text } from "./lenkerText";
+
+interface Props {
+    language: Language;
+}
+
+const { language } = Astro.props;
+---
+
+<Box background="surface-default" className={sharedStyles.panel} id="flere-opplysninger">
+    <div class={styles.content}>
+        <div class={styles.overskrift}>
+            <Heading size="medium" level="2">{text.tittel[language]}</Heading>
+        </div>
+        <AnchorLink language={language} id="flere-opplysninger" />
+        <div class={styles.info}>
+            <BodyLong>{text.beskrivelse[language]}</BodyLong>
+        </div>
+        <LinkBox ikon={ArbeidsforholdIkon} tittel={text.arbeidsforholdTittel[language]} beskrivelse={text.arbeidsforholdBeskrivelse[language]} til={ARBEIDSFORHOLD_URL} />
+        {DINE_SAKER_URL && (
+            <LinkBox ikon={DineSaker} tittel={text.dokumentarkivTittel[language]} beskrivelse={text.dokumentarkivBeskrivelse[language]} til={`${DINE_SAKER_URL}${language === "en" ? "?lang=en" : ""}`} />
+        )}
+        {UTBETALINGSOVERSIKT_URL && (
+            <LinkBox ikon={Utbetalinger} tittel={text.utbetalingerTittel[language]} beskrivelse={text.utbetalingerBeskrivelse[language]} til={UTBETALINGSOVERSIKT_URL} />
+        )}
+        {SYKEFRAVAER_URL && (
+            <LinkBox ikon={Sykefravaer} tittel={text.sykefravaerTittel[language]} beskrivelse={text.sykefravaerBeskrivelse[language]} til={SYKEFRAVAER_URL} />
+        )}
+        <LinkBox ikon={CVogJobbprofil} tittel={text.cvTittel[language]} beskrivelse={text.cvBeskrivelse[language]} til="https://www.nav.no/min-cv" />
+        <LinkBox ikon={Jobbsok} tittel={text.stillingssokTittel[language]} beskrivelse={text.stillingssokBeskrivelse[language]} til="https://arbeidsplassen.nav.no/stillinger/lagrede-sok" />
+        <LinkBox ikon={Pensjon} tittel={text.pensjonTittel[language]} beskrivelse={text.pensjonBeskrivelse[language]} til="https://www.nav.no/pensjon/opptjening" />
+        <LinkBox ikon={INSTIkon} tittel={text.instTittel[language]} beskrivelse={text.instBeskrivelse[language]} til={`${basePath}/${language}/institusjonsopphold`} />
+        <LinkBox ikon={DSOPIkon} tittel={text.dsopTittel[language]} beskrivelse={text.dsopBeskrivelse[language]} til={`${basePath}/${language}/dsop`} />
+        <LinkBox ikon={MEDLIkon} tittel={text.medlTittel[language]} beskrivelse={text.medlBeskrivelse[language]} til={`${basePath}/${language}/medlemskap-i-folketrygden`} />
+        <LinkBox ikon={FullmaktIkon} tittel={text.fullmaktTittel[language]} beskrivelse={text.fullmaktBeskrivelse[language]} til={PDL_URL} />
+        <LinkBox ikon={SkjermingIkon} tittel={text.skjermingTittel[language]} beskrivelse={text.skjermingBeskrivelse[language]} til={SKJERMING_URL} />
+    </div>
+</Box>

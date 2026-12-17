@@ -1,0 +1,99 @@
+---
+import { LOGIN_URL } from "astro:env/server";
+import Adresser from "@src/features/adresser/Adresser.astro";
+import AndreAdresserIsland from "@src/features/adresser/andre-adresser/AndreAdresserIsland";
+import styles from "@src/features/endre-opplysninger/endreOpplysninger.module.css";
+import Redirect from "@src/features/endre-opplysninger/Redirect.astro";
+import { text } from "@src/features/kontaktinfo/kontaktinfoText";
+import TelefonnummerIsland from "@src/features/kontaktinfo/telefonnummer/TelefonnummerIsland";
+import { fetchPersonalia } from "@src/features/personalia/personaliaFetch";
+import Utbetalinger from "@src/features/utbetalinger/Utbetalinger.astro";
+import Layout from "@src/layouts/Layout.astro";
+import kontaktIkon from "@src/shared/assets/img/Kontakt.svg";
+import Box from "@src/shared/box/Box.astro";
+import ErrorMessage from "@src/shared/error-message/ErrorMessage";
+import type { Language } from "@src/shared/language/language";
+import type { PersonInfo } from "@src/shared/types/personInfo";
+import { redirects, tillatteTjenester, validateAndDecodeRedirectUrl } from "@src/shared/utils/client/redirects";
+import { loginUrlFor } from "@src/shared/utils/server/apiClient";
+import { getApiUrl, getAppUrl } from "@src/shared/utils/server/environment";
+import { UnauthorizedError } from "@src/shared/utils/server/errors";
+
+const language = (Astro.currentLocale ?? "nb") as Language;
+const apiUrl = getApiUrl(Astro.url);
+const appUrl = getAppUrl(Astro.url);
+
+const segments = Astro.params.route?.split("/") ?? [];
+const encodedUrl = segments.pop();
+const tjeneste = segments.join("/");
+const redirectUrl = validateAndDecodeRedirectUrl(encodedUrl);
+
+if (!tillatteTjenester.includes(tjeneste) || !redirectUrl) {
+    return Astro.redirect(`/person/personopplysninger/${language}/`);
+}
+
+let personInfo: PersonInfo | undefined;
+let isError = false;
+try {
+    personInfo = await fetchPersonalia(Astro);
+} catch (e: any) {
+    if (e instanceof UnauthorizedError) {
+        return Astro.redirect(loginUrlFor(Astro.url, import.meta.env.BASE_URL));
+    }
+    Astro.logger.error(`Henting av personalia feilet. ${e.message}`);
+    isError = true;
+}
+
+const personalia = personInfo?.personalia;
+const adresser = personInfo?.adresser;
+
+const kontaktadressePdl = adresser?.kontaktadresser.find((adr) => adr.kilde === "pdl");
+const oppholdsadressePdl = adresser?.oppholdsadresser?.find((adr) => adr.kilde === "pdl");
+const harAndre = !!(kontaktadressePdl ?? oppholdsadressePdl);
+const andreAdresser = {
+    kontaktadresser: kontaktadressePdl ? [kontaktadressePdl] : [],
+    ...(oppholdsadressePdl && { oppholdsadresser: [oppholdsadressePdl] }),
+};
+---
+
+<Layout title="Personopplysninger - www.nav.no">
+    <div class="pagecontent">
+        <div class="wrapper">
+            <div class={styles.page}>
+                <div class:list={[styles.container, "pagecontent"]}>
+                    <Redirect redirect={redirects[tjeneste]} url={redirectUrl} />
+                    {isError && <ErrorMessage />}
+                    {personalia && (
+                        <Box language={language} id="kontaktinformasjon" tittel={text.tittel[language]} ikon={kontaktIkon}>
+                            <TelefonnummerIsland
+                                language={language}
+                                tlfnr={personalia.tlfnr}
+                                medOverskrift={false}
+                                apiUrl={apiUrl}
+                                appUrl={appUrl}
+                                loginUrl={LOGIN_URL}
+                                client:visible
+                            />
+                        </Box>
+                    )}
+                    {adresser && (
+                        <Adresser language={language} adresser={adresser}>
+                            {harAndre && (
+                                <AndreAdresserIsland
+                                    slot="andre"
+                                    language={language}
+                                    adresser={andreAdresser}
+                                    apiUrl={apiUrl}
+                                    appUrl={appUrl}
+                                    loginUrl={LOGIN_URL}
+                                    client:visible
+                                />
+                            )}
+                        </Adresser>
+                    )}
+                    {personalia && <Utbetalinger language={language} kontonr={personalia.kontonr} utenlandskbank={personalia.utenlandskbank} />}
+                </div>
+            </div>
+        </div>
+    </div>
+</Layout>

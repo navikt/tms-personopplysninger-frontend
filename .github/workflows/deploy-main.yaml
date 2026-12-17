@@ -1,0 +1,22 @@
+name: "Deploy main"
+on:
+  push:
+    branches:
+      - "main"
+  workflow_dispatch:
+  schedule:
+    # Every Monday at 07:00 UTC, to pick up the latest base image.
+    - cron: "0 7 * * 1"
+
+permissions:
+  contents: "read"
+  id-token: "write"
+  packages: "write"
+
+jobs:
+  ci:
+    uses: navikt/tms-deploy/.github/workflows/astro-deploy-v1.yaml@main
+    with:
+      app-name: "personopplysninger"
+      clusters: '["prod-gcp"]'
+    secrets: inherit

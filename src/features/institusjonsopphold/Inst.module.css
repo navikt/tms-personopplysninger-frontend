@@ -1,0 +1,23 @@
+.tabell {
+    margin: 1rem 0;
+}
+
+.kilde {
+    margin-top: 1rem;
+}
+
+.seFler {
+    display: flex;
+    justify-content: center;
+    margin: 1rem 0;
+}
+
+.periode {
+    display: flex;
+}
+
+@media (max-width: 420px) {
+    .head {
+        display: none;
+    }
+}

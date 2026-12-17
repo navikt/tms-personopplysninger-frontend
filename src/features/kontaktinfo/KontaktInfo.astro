@@ -1,0 +1,46 @@
+---
+import { Heading } from "@navikt/ds-react";
+import dkifStyles from "@src/features/kontaktinfo/Dkif.module.css";
+import kontaktInfoStyles from "@src/features/kontaktinfo/KontaktInfo.module.css";
+import kontaktIkon from "@src/shared/assets/img/Kontakt.svg";
+import Box from "@src/shared/box/Box.astro";
+import Infotekst from "@src/shared/infotekst/Infotekst.astro";
+import type { Language } from "@src/shared/language/language";
+import type { Tlfnr } from "@src/shared/types/personalia";
+import Dkif from "./Dkif.astro";
+import { text } from "./kontaktinfoText";
+
+interface Props {
+    language: Language;
+    tlfnr?: Tlfnr;
+}
+
+const { language, tlfnr } = Astro.props;
+
+const hasTelefon = !!(tlfnr && (tlfnr.telefonHoved || tlfnr.telefonAlternativ));
+---
+
+<Box language={language} id="kontaktinformasjon" tittel={text.tittel[language]} ikon={kontaktIkon} ankerlenke>
+    <Fragment slot="beskrivelse">{text.kilde[language]}</Fragment>
+    {hasTelefon ? (
+        <>
+            <slot name="telefon" />
+            <div class:list={["underseksjon__header", "underseksjon__divider", dkifStyles.overskriftContainer]}>
+                <Heading size="small" level="3">{text.dkifOverskrift[language]}</Heading>
+                <Infotekst language={language} tittel={text.dkifOverskrift[language]}>{text.dkifBeskrivelse[language]}</Infotekst>
+            </div>
+            <div class={kontaktInfoStyles.telefonnummer}>
+                <Dkif language={language} />
+            </div>
+        </>
+    ) : (
+        <>
+            <div class={kontaktInfoStyles.telefonnummer}>
+                <Dkif language={language} />
+            </div>
+            <div class={kontaktInfoStyles.telefonnummer}>
+                <slot name="telefon" />
+            </div>
+        </>
+    )}
+</Box>

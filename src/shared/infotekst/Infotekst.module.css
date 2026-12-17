@@ -1,0 +1,36 @@
+.titleIButton {
+    padding: 0 0 0 0.5rem;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    outline: none;
+    border: 0;
+    background: transparent;
+}
+
+.ingress {
+    max-width: 100%;
+}
+
+.titleIIcon {
+    border-radius: 50%;
+    color: var(--a-surface-action);
+    border: 2px solid var(--a-surface-action);
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.titleIButton:focus .titleIIcon {
+    outline: 0;
+    box-shadow: 0 0 0 3px var(--a-border-focus);
+}
+
+.titleIButton:hover .titleIIcon {
+    background-color: var(--a-surface-action);
+    color: var(--a-text-on-action);
+}
+
+.titleIIcon path {
+    transform: scale(1.4) translate(-15%, -15%);
+}

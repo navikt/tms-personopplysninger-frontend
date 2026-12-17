@@ -1,0 +1,39 @@
+---
+import { text } from "@src/features/digital-samhandling-offentlig-privat/dsopText";
+import DsopHistorikk from "@src/features/digital-samhandling-offentlig-privat/historikk/DsopHistorikk.astro";
+import { fetchSporingslogg } from "@src/features/digital-samhandling-offentlig-privat/sporingsloggFetch";
+import Layout from "@src/layouts/Layout.astro";
+import DSOPIkon from "@src/shared/assets/img/DSOP.svg";
+import ErrorMessage from "@src/shared/error-message/ErrorMessage";
+import type { Language } from "@src/shared/language/language";
+import PageContainer from "@src/shared/pagecontainer/PageContainer.astro";
+import type { DsopHistorikkInfo } from "@src/shared/types/dsop";
+import { loginUrlFor } from "@src/shared/utils/server/apiClient";
+import { UnauthorizedError } from "@src/shared/utils/server/errors";
+import { tilDsopHistorikk } from "@src/shared/utils/server/historikk";
+
+const language = Astro.currentLocale as Language;
+
+let dsopInfo: DsopHistorikkInfo | undefined;
+let isError = false;
+try {
+    dsopInfo = tilDsopHistorikk(await fetchSporingslogg(Astro));
+} catch (e: any) {
+    if (e instanceof UnauthorizedError) {
+        return Astro.redirect(loginUrlFor(Astro.url, import.meta.env.BASE_URL));
+    }
+    Astro.logger.error(`Henting av sporingslogg feilet. ${e.message}`);
+    isError = true;
+}
+---
+
+<Layout title="Personopplysninger - www.nav.no" brodsmuler={[{ sti: "/dsop", tittel: text.tittel[language] }]}>
+    <div class="pagecontent">
+        <div class="wrapper">
+            <PageContainer language={language} tittel={text.tittel[language]} ikon={DSOPIkon} tilbakeTil="/#flere-opplysninger">
+                {isError && <ErrorMessage />}
+                {dsopInfo && <DsopHistorikk language={language} dsopInfo={dsopInfo} />}
+            </PageContainer>
+        </div>
+    </div>
+</Layout>

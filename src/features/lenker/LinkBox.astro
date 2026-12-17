@@ -1,0 +1,34 @@
+---
+import { ChevronRightIcon } from "@navikt/aksel-icons";
+import { BodyLong, Label } from "@navikt/ds-react";
+import styles from "@src/features/lenker/LinkBox.module.css";
+import Icon from "@src/shared/icon/Icon";
+
+interface Props {
+    ikon: ImageMetadata;
+    tittel: string;
+    beskrivelse: string;
+    til: string;
+}
+
+const { ikon, tittel, beskrivelse, til } = Astro.props;
+---
+
+<a class={styles.rad} href={til}>
+    <div class={styles.iconContainer}>
+        <Icon backgroundImage={ikon.src} ariaHidden={true} />
+    </div>
+    <div class={styles.content}>
+        <div class={styles.seksjon}>
+            <div class={styles.tittel}>
+                <div class={styles.lenke}>
+                    <Label as="div">{tittel}</Label>
+                </div>
+            </div>
+            <div class={styles.beskrivelse}>
+                <BodyLong>{beskrivelse}</BodyLong>
+            </div>
+        </div>
+    </div>
+    <ChevronRightIcon className={styles.next} aria-hidden={true} />
+</a>

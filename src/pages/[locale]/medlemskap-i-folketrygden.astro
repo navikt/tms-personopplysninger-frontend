@@ -1,0 +1,38 @@
+---
+import MedlHistorikk from "@src/features/medlemskap-i-folketrygden/MedlHistorikk.astro";
+import type { MedlInfo } from "@src/features/medlemskap-i-folketrygden/medl";
+import { fetchMedl } from "@src/features/medlemskap-i-folketrygden/medlFetch";
+import { text } from "@src/features/medlemskap-i-folketrygden/medlText";
+import Layout from "@src/layouts/Layout.astro";
+import MEDLIkon from "@src/shared/assets/img/MEDL.svg";
+import ErrorMessage from "@src/shared/error-message/ErrorMessage";
+import type { Language } from "@src/shared/language/language";
+import PageContainer from "@src/shared/pagecontainer/PageContainer.astro";
+import { loginUrlFor } from "@src/shared/utils/server/apiClient";
+import { UnauthorizedError } from "@src/shared/utils/server/errors";
+
+const language = Astro.currentLocale as Language;
+
+let medlInfo: MedlInfo | undefined;
+let isError = false;
+try {
+    medlInfo = await fetchMedl(Astro);
+} catch (e: any) {
+    if (e instanceof UnauthorizedError) {
+        return Astro.redirect(loginUrlFor(Astro.url, import.meta.env.BASE_URL));
+    }
+    Astro.logger.error(`Henting av medlemskap feilet. ${e.message}`);
+    isError = true;
+}
+---
+
+<Layout title="Personopplysninger - www.nav.no" brodsmuler={[{ sti: "/medlemskap-i-folketrygden", tittel: text.tittel[language] }]}>
+    <div class="pagecontent">
+        <div class="wrapper">
+            <PageContainer language={language} tittel={text.tittel[language]} ikon={MEDLIkon} tilbakeTil="/#flere-opplysninger">
+                {isError && <ErrorMessage />}
+                {medlInfo && <MedlHistorikk language={language} medlInfo={medlInfo} />}
+            </PageContainer>
+        </div>
+    </div>
+</Layout>

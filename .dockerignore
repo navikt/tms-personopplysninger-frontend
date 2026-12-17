@@ -1,0 +1,10 @@
+LICENSE.md
+CODEOWNERS
+README.md
+coverage/*
+.git
+.github
+.env
+.env.*
+docs
+src

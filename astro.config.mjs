@@ -1,0 +1,119 @@
+import node from "@astrojs/node";
+import react from "@astrojs/react";
+import mockServer from "@navikt/astro-mocks";
+import { defineConfig, envField } from "astro/config";
+import path from "path";
+import { mocks } from "./src/mocks/mocks.ts";
+
+export default defineConfig({
+    base: "/person/personopplysninger",
+    output: "server",
+    adapter: node({
+        mode: "standalone",
+    }),
+    build: {
+        assetsPrefix: "https://cdn.nav.no/min-side/personopplysninger",
+    },
+    integrations: [react(), mockServer({ mocks })],
+    logger: { entrypoint: "@navikt/astro-logger" },
+    i18n: {
+        defaultLocale: "nb",
+        locales: ["nb", "nn", "en"],
+        routing: {
+            prefixDefaultLocale: true,
+            redirectToDefaultLocale: false,
+        },
+    },
+    env: {
+        schema: {
+            APP_ORIGIN: envField.string({
+                context: "server",
+                access: "secret",
+                default: "http://localhost:4321",
+            }),
+            API_PATH: envField.string({
+                context: "server",
+                access: "secret",
+                default: "/api",
+            }),
+            ARBEIDSFORHOLD_URL: envField.string({
+                context: "server",
+                access: "secret",
+                default: "https://www.ansatt.dev.nav.no/aa-registeret/innsyn",
+            }),
+            BUILD_VERSION: envField.string({
+                context: "server",
+                access: "secret",
+                default: "local",
+            }),
+            DINE_SAKER_URL: envField.string({
+                context: "server",
+                access: "secret",
+                default: "https://www.intern.dev.nav.no/dokumentarkiv",
+            }),
+            DITT_NAV_URL: envField.string({
+                context: "server",
+                access: "secret",
+                default: "https://www.intern.dev.nav.no/minside",
+            }),
+            ENDRE_KONTONUMMER_URL: envField.string({
+                context: "server",
+                access: "secret",
+                default: "http://localhost:4321/api",
+            }),
+            LOGIN_URL: envField.string({
+                context: "server",
+                access: "secret",
+                default: "http://localhost:4321/oauth2/login",
+            }),
+            PDL_URL: envField.string({
+                context: "server",
+                access: "secret",
+                default: "https://www.intern.dev.nav.no/person/pdl-fullmakt-ui",
+            }),
+            PERSONOPPLYSNINGER_API_URL: envField.string({
+                context: "server",
+                access: "secret",
+                default: "http://localhost:4321/api",
+            }),
+            SKJERMING_URL: envField.string({
+                context: "server",
+                access: "secret",
+                default: "https://skjerming-ui.intern.dev.nav.no/person/personopplysninger/skjerming",
+            }),
+            STAGING_BUILT_AT: envField.string({ context: "server", access: "secret", optional: true }),
+            STAGING_PR: envField.string({ context: "server", access: "secret", optional: true }),
+            STAGING_PR_URL: envField.string({ context: "server", access: "secret", optional: true }),
+            STAGING_SLOT: envField.string({ context: "server", access: "secret", optional: true }),
+            STAGING_TITLE: envField.string({ context: "server", access: "secret", optional: true }),
+            SYKEFRAVAER_URL: envField.string({
+                context: "server",
+                access: "secret",
+                default: "https://www.ekstern.dev.nav.no/syk/sykefravaer",
+            }),
+            TELEMETRY_URL: envField.string({
+                context: "server",
+                access: "secret",
+                default: "https://telemetry.ekstern.dev.nav.no/collect",
+            }),
+            UTBETALINGSOVERSIKT_URL: envField.string({
+                context: "server",
+                access: "secret",
+                default: "https://www.intern.dev.nav.no/utbetalingsoversikt/",
+            }),
+        },
+    },
+    vite: {
+        build: {
+            sourcemap: true,
+        },
+        server: {
+            strictPort: true,
+        },
+        resolve: {
+            alias: {
+                "@src": path.resolve("./src"),
+            },
+        },
+    },
+});

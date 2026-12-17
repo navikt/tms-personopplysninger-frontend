@@ -1,0 +1,81 @@
+---
+import { ENDRE_KONTONUMMER_URL, LOGIN_URL } from "astro:env/server";
+import { Alert, Link } from "@navikt/ds-react";
+import { text } from "@src/features/endre-kontonummer/endreKontonummerText";
+import KontonummerIsland from "@src/features/endre-kontonummer/KontonummerIsland";
+import Resultat from "@src/features/endre-kontonummer/Resultat.astro";
+import { fetchPersonalia } from "@src/features/personalia/personaliaFetch";
+import { text as personaliaText } from "@src/features/personalia/personaliaText";
+import Layout from "@src/layouts/Layout.astro";
+import kontonummerIkon from "@src/shared/assets/img/Kontonummer.svg";
+import personaliaIkon from "@src/shared/assets/img/Personalia.svg";
+import Box from "@src/shared/box/Box.astro";
+import ErrorMessage from "@src/shared/error-message/ErrorMessage";
+import type { Language } from "@src/shared/language/language";
+import PageContainer from "@src/shared/pagecontainer/PageContainer.astro";
+import type { PersonInfo } from "@src/shared/types/personInfo";
+import driftsmeldinger from "@src/shared/utils/driftsmeldinger";
+import { loginUrlFor } from "@src/shared/utils/server/apiClient";
+import { getApiUrl, getAppUrl, getMiljo } from "@src/shared/utils/server/environment";
+import { UnauthorizedError } from "@src/shared/utils/server/errors";
+
+const language = (Astro.currentLocale ?? "nb") as Language;
+const apiUrl = getApiUrl(Astro.url);
+const appUrl = getAppUrl(Astro.url);
+
+let personInfo: PersonInfo | undefined;
+let isError = false;
+try {
+    personInfo = await fetchPersonalia(Astro);
+} catch (e: any) {
+    if (e instanceof UnauthorizedError) {
+        return Astro.redirect(loginUrlFor(Astro.url, import.meta.env.BASE_URL));
+    }
+    Astro.logger.error(`Henting av personalia feilet. ${e.message}`);
+    isError = true;
+}
+
+const resultat = personInfo ? Astro.cookies.get("kontonr-result")?.value : undefined;
+if (resultat) {
+    Astro.cookies.delete("kontonr-result", { path: "/", domain: getMiljo() === "local" ? undefined : ".nav.no" });
+}
+
+const requestedBackTo = Astro.url.searchParams.get("backTo");
+const backTo = requestedBackTo?.startsWith("/") && !requestedBackTo.startsWith("//") ? requestedBackTo : "";
+const personalia = personInfo?.personalia;
+---
+
+<Layout title="Personopplysninger - www.nav.no" brodsmuler={[{ sti: "/endre-kontonummer", tittel: text.tittel[language] }]}>
+    <div class="pagecontent">
+        <div class="wrapper">
+            <PageContainer language={language} tittel={text.tittel[language]} ikon={kontonummerIkon} tilbakeTil={`${backTo}#utbetaling`}>
+                {driftsmeldinger.pdl && <Alert role="status" variant="warning">{driftsmeldinger.pdl}</Alert>}
+                {isError && (
+                    <Box language={language} id="personalia" tittel={personaliaText.tittel[language]} ikon={personaliaIkon}>
+                        <Fragment slot="beskrivelse">{personaliaText.beskrivelse[language]}</Fragment>
+                        <ErrorMessage />
+                    </Box>
+                )}
+                {personInfo && (resultat === "success" || resultat === "error") && <Resultat language={language} resultat={resultat} />}
+                {personInfo && (
+                    personalia?.kontoregisterStatus === "ERROR" ? (
+                        <Alert role="alert" variant="error">{text.kontonrFeilmelding[language]}</Alert>
+                    ) : (
+                        <KontonummerIsland
+                            language={language}
+                            kontonr={personalia?.kontonr}
+                            utenlandskbank={personalia?.utenlandskbank}
+                            personident={personalia?.personident}
+                            apiUrl={apiUrl}
+                            appUrl={appUrl}
+                            loginUrl={LOGIN_URL}
+                            endreKontonummerUrl={ENDRE_KONTONUMMER_URL}
+                            client:visible
+                        />
+                    )
+                )}
+                <Alert variant="info">{text.infoFoer[language]}<Link href={text.infoUrl[language]}>{text.infoLenke[language]}</Link></Alert>
+            </PageContainer>
+        </div>
+    </div>
+</Layout>

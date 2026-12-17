@@ -1,0 +1,79 @@
+---
+import {
+    BUILD_VERSION,
+    DITT_NAV_URL,
+    STAGING_BUILT_AT,
+    STAGING_PR,
+    STAGING_PR_URL,
+    STAGING_SLOT,
+    STAGING_TITLE,
+    TELEMETRY_URL,
+} from "astro:env/server";
+import "@navikt/ds-css";
+import { fetchDecoratorHtml } from "@navikt/nav-dekoratoren-moduler/ssr";
+import type { Language } from "@src/shared/language/language";
+import { text } from "@src/shared/language/text";
+import StagingBanner from "@src/shared/staging-banner/StagingBanner";
+import { getAppUrl, getMiljo } from "@src/shared/utils/server/environment";
+import { getSpraakvalg } from "@src/shared/utils/server/spraakvalg";
+import { readStagingInfo } from "@src/shared/utils/server/staging";
+import "@src/shared/styles/global.css";
+import "@src/shared/styles/tokens.css";
+
+interface Props {
+    title: string;
+    brodsmuler?: { sti: string; tittel: string }[];
+}
+
+const { title, brodsmuler } = Astro.props;
+const language = (Astro.currentLocale ?? "nb") as Language;
+const environment = getMiljo();
+const appUrl = getAppUrl(Astro.url);
+const decoratorEnvironment = environment === "prod" ? "prod" : "dev";
+const sti = Astro.url.pathname.slice(import.meta.env.BASE_URL.replace(/\/$/, "").length);
+
+const decorator = await fetchDecoratorHtml({
+    env: decoratorEnvironment,
+    params: {
+        context: "privatperson",
+        language,
+        breadcrumbs: [
+            { url: DITT_NAV_URL, title: text.minSide[language] },
+            { url: `${appUrl}/${language}/`, title: text.personopplysninger[language] },
+            ...(brodsmuler ?? []).map((brodsmule) => ({ url: `${appUrl}/${language}${brodsmule.sti}`, title: brodsmule.tittel })),
+        ],
+        availableLanguages: getSpraakvalg(appUrl, sti),
+        logoutWarning: true,
+    },
+});
+
+const { DECORATOR_HEAD_ASSETS, DECORATOR_HEADER, DECORATOR_FOOTER, DECORATOR_SCRIPTS } = decorator;
+const stagingInfo = readStagingInfo({ STAGING_SLOT, STAGING_PR, STAGING_TITLE, STAGING_PR_URL, STAGING_BUILT_AT });
+---
+
+<!doctype html>
+<html lang={language}>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width" />
+        <title>{title}</title>
+        <Fragment set:html={DECORATOR_HEAD_ASSETS} />
+    </head>
+    <body>
+        <Fragment set:html={DECORATOR_HEADER} />
+        <StagingBanner info={stagingInfo} />
+        <div class="pagewrapper">
+            <main class="app" id="maincontent">
+                <slot />
+            </main>
+        </div>
+        <Fragment set:html={DECORATOR_FOOTER} />
+        <Fragment set:html={DECORATOR_SCRIPTS} />
+        <div hidden data-telemetry-url={TELEMETRY_URL} data-environment={environment} data-build-version={BUILD_VERSION}></div>
+        <script>
+            import { startFaro } from "@src/shared/utils/client/faro";
+
+            startFaro();
+        </script>
+    </body>
+</html>
